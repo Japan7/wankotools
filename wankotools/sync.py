@@ -240,6 +240,14 @@ class KaraberusClient:
             or vid_size != kara.VideoSize
             or (check_crc32 and vid_crc32 != kara.VideoCRC32)
         ):
+            debugmsg = (
+                f"downloading {kid} video: "
+                f"{vid_ts=} {vid_mtime=} {vid_size=} {kara.VideoSize=}"
+            )
+            if check_crc32:
+                debugmsg += f" {vid_crc32=} {kara.VideoCRC32=}"
+            logger.debug(debugmsg)
+
             await self.download_file("video", kid, vid_filename, vid_ts)
 
         sub_filename = self.karas_base_dir / f"{kid}.ass"
@@ -260,6 +268,14 @@ class KaraberusClient:
             or sub_size != kara.SubtitlesSize
             or (check_crc32 and sub_crc32 != kara.SubtitlesCRC32)
         ):
+            debugmsg = (
+                f"downloading {kid} subtitles: "
+                f"{sub_ts=} {sub_mtime=} {sub_size=} {kara.SubtitlesSize=}"
+            )
+            if check_crc32:
+                debugmsg += f" {sub_crc32=} {kara.SubtitlesCRC32=}"
+            logger.debug(debugmsg)
+
             await self.download_file("sub", kid, sub_filename, sub_ts)
 
         inst_filename = self.karas_base_dir / f"{kid}.mka"
@@ -280,6 +296,14 @@ class KaraberusClient:
             or inst_size != kara.InstrumentalSize
             or (check_crc32 and inst_crc32 != kara.InstrumentalCRC32)
         ):
+            debugmsg = (
+                f"downloading {kid} instrumental: "
+                f"{inst_ts=} {inst_mtime=} {inst_size=} {kara.InstrumentalSize=}"
+            )
+            if check_crc32:
+                debugmsg += f" {inst_crc32=} {kara.InstrumentalCRC32=}"
+            logger.debug(debugmsg)
+
             await self.download_file("inst", kid, inst_filename, inst_ts)
 
     async def download_font(self, font: Font) -> None:
