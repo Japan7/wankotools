@@ -131,6 +131,13 @@ class KaraberusClient:
         if not gitignore.exists():
             _ = gitignore.write_text("*")
 
+    def get_local_karas_ids(self) -> set[int]:
+        return {
+            int(file.stem)
+            for file in self.karas_base_dir.iterdir()
+            if file.stem.isdigit()
+        }
+
     async def get_karas(self) -> list[KaraberusKara]:
         kara_endpoint = f"{self.base_url}/api/kara"
 
@@ -385,8 +392,14 @@ async def sync(
             _ = await sched.spawn(client.download_font(font))
 
         karas = await client.get_karas()
+        local_karas = client.get_local_karas_ids()
         for kara in karas:
+            local_karas.remove(kara.ID)
             _ = await sched.spawn(client.download(kara.ID, check_crc32=check_crc32))
+
+        for kara_id in local_karas:
+            for file in client.karas_base_dir.glob(f"{kara_id}*"):
+                file.unlink()
 
 
 async def watch(
