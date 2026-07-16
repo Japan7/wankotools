@@ -6,6 +6,7 @@ import os
 import re
 import zlib
 from concurrent.futures import ProcessPoolExecutor
+from contextlib import suppress
 from functools import lru_cache
 from pathlib import Path
 from types import TracebackType
@@ -394,7 +395,8 @@ async def sync(
         karas = await client.get_karas()
         local_karas = client.get_local_karas_ids()
         for kara in karas:
-            local_karas.remove(kara.ID)
+            with suppress(KeyError):
+                local_karas.remove(kara.ID)
             _ = await sched.spawn(client.download(kara.ID, check_crc32=check_crc32))
 
         for kara_id in local_karas:
