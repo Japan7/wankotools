@@ -1,6 +1,7 @@
 #!/usr/bin/env python
 import asyncio
 import datetime
+import json
 import logging
 import os
 import re
@@ -14,11 +15,11 @@ from typing import Annotated, Literal, TypedDict
 
 import aiofiles
 import aiojobs
-import tenacity
 import httpcore
 import httpx
 import minio
 import pydantic
+import tenacity
 import typer
 
 logger = logging.getLogger(__name__)
@@ -146,6 +147,9 @@ class KaraberusClient:
         karas = KaraberusKarasResponse.model_validate(resp.json())
         for kara in karas.Karas:
             self.karas[kara.ID] = kara
+
+        karas_file = self.karas_base_dir / "karas.json"
+        _ = karas_file.write_text(karas.model_dump_json())
 
         return karas.Karas
 
