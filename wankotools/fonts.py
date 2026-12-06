@@ -3,9 +3,9 @@ import logging
 from pathlib import Path
 from typing import Annotated, TypedDict
 
-import tenacity
 import httpcore
 import httpx
+import tenacity
 import typer
 
 logger = logging.getLogger(__name__)
