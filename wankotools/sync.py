@@ -180,7 +180,7 @@ class KaraberusClient:
 
         media_types = resp.content
 
-        media_types_file = self.base_dir / "media_types"
+        media_types_file = self.base_dir / "media_types.json"
         _ = media_types_file.write_bytes(media_types)
 
         return json.loads(media_types)
