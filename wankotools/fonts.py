@@ -3,7 +3,7 @@ import logging
 from pathlib import Path
 from typing import Annotated, TypedDict
 
-import backoff
+import tenacity
 import httpcore
 import httpx
 import typer
@@ -11,10 +11,9 @@ import typer
 logger = logging.getLogger(__name__)
 
 
-upload_backoff = backoff.on_exception(
-    backoff.expo,
-    (httpcore.ReadTimeout, httpx.ReadTimeout),
-    max_time=150,
+upload_backoff = tenacity.retry(
+    wait=tenacity.wait_exponential(max=150),
+    retry=tenacity.retry_if_exception_type((httpcore.ReadTimeout, httpx.ReadTimeout)),
 )
 
 

@@ -14,7 +14,7 @@ from typing import Annotated, Literal, TypedDict
 
 import aiofiles
 import aiojobs
-import backoff
+import tenacity
 import httpcore
 import httpx
 import minio
@@ -28,16 +28,15 @@ class KaraberusIncompleteDownloadError(RuntimeError):
     pass
 
 
-download_backoff = backoff.on_exception(
-    backoff.expo,
-    (
+download_backoff = tenacity.retry(
+    wait=tenacity.wait_exponential(max=150),
+    retry=tenacity.retry_if_exception_type((
         httpcore.ConnectTimeout,
         httpx.ConnectTimeout,
         httpcore.ReadTimeout,
         httpx.ReadTimeout,
         KaraberusIncompleteDownloadError,
-    ),
-    max_time=150,
+    )),
 )
 
 
