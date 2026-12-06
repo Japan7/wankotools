@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 import asyncio
 import datetime
-import json
+import gzip
 import logging
 import os
 import re
@@ -11,7 +11,7 @@ from contextlib import suppress
 from functools import lru_cache
 from pathlib import Path
 from types import TracebackType
-from typing import Annotated, Literal, TypedDict
+from typing import Annotated, Any, Literal, TypedDict
 
 import aiofiles
 import aiojobs
@@ -144,12 +144,13 @@ class KaraberusClient:
 
         resp = await self.client.get(kara_endpoint)
         _ = resp.raise_for_status()
-        karas = KaraberusKarasResponse.model_validate(resp.json())
+        data = resp.content
+        karas = KaraberusKarasResponse.model_validate_json(data)
         for kara in karas.Karas:
             self.karas[kara.ID] = kara
 
-        karas_file = self.karas_base_dir / "karas.json"
-        _ = karas_file.write_text(karas.model_dump_json())
+        karas_file = self.karas_base_dir / "karas.json.gz"
+        _ = karas_file.write_bytes(gzip.compress(data))
 
         return karas.Karas
 
