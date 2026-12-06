@@ -2,6 +2,7 @@
 import asyncio
 import datetime
 import gzip
+import json
 import logging
 import os
 import re
@@ -153,6 +154,36 @@ class KaraberusClient:
         _ = karas_file.write_bytes(gzip.compress(data))
 
         return karas.Karas
+
+    async def get_tags(self):
+        video_tags_endpoint = f"{self.base_url}/api/tags/video"
+        resp = await self.client.get(video_tags_endpoint)
+        _ = resp.raise_for_status()
+        video_tags: list[dict[str, Any]] = resp.json()
+
+        audio_tags_endpoint = f"{self.base_url}/api/tags/audio"
+        resp = await self.client.get(audio_tags_endpoint)
+        _ = resp.raise_for_status()
+        audio_tags: list[dict[str, Any]] = resp.json()
+
+        all_tags = video_tags + audio_tags
+
+        tags_file = self.base_dir / "tags.json"
+        _ = tags_file.write_text(json.dumps(all_tags))
+
+        return all_tags
+
+    async def get_media_types(self) -> list[dict[str, Any]]:
+        media_types_endpoint = f"{self.base_url}/api/tags/media/types"
+        resp = await self.client.get(media_types_endpoint)
+        _ = resp.raise_for_status()
+
+        media_types = resp.content
+
+        media_types_file = self.base_dir / "media_types"
+        _ = media_types_file.write_bytes(media_types)
+
+        return json.loads(media_types)
 
     async def get_kara(self, kid: int) -> KaraberusKara:
         if kara := self.karas.get(kid):
@@ -397,6 +428,9 @@ async def sync(
             _ = await sched.spawn(client.download_font(font))
 
         karas = await client.get_karas()
+        _ = await client.get_tags()
+        _ = await client.get_media_types()
+
         local_karas = client.get_local_karas_ids()
         for kara in karas:
             with suppress(KeyError):
